@@ -6,6 +6,7 @@ import SpeechRecognition, { useSpeechRecognition } from 'react-speech-recognitio
 // import { useSpeechSynthesis } from 'use-speech-synthesis';
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
+import AuraChatbot from './components/AuraChatbot';
 
 // Login Component
 const Login = ({ onLogin }) => {
@@ -162,9 +163,10 @@ const HomePage = ({ onAnalyze, user }) => {
             )}
           </button>
         </div>
+        
       </div>
-      
-      <div className="bg-gradient-to-r from-green-100 to-blue-100 rounded-2xl p-6">
+      {/* AI AURA chatbot area */}
+      {/* <div className="bg-gradient-to-r from-green-100 to-blue-100 rounded-2xl p-6">
         <div className="flex items-start gap-3">
           <div className="p-2 bg-white rounded-lg">
             <Heart className="w-6 h-6 text-green-500" />
@@ -176,7 +178,8 @@ const HomePage = ({ onAnalyze, user }) => {
             </p>
           </div>
         </div>
-      </div>
+      </div> */}
+      <AuraChatbot user={user} />
     </div>
   );
 };

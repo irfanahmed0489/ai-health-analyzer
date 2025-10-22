@@ -9,6 +9,7 @@ import json
 from dotenv import load_dotenv
 import firebase_admin
 from firebase_admin import credentials, firestore
+from typing import List, Dict
 
 # Load environment variables
 load_dotenv()
@@ -78,6 +79,19 @@ class ReportRequest(BaseModel):
     userId: str
     startDate: Optional[str] = None
     endDate: Optional[str] = None
+
+class ChatMessage(BaseModel):
+    role: str
+    content: str
+
+class ChatRequest(BaseModel):
+    message: str
+    userId: str
+    conversationHistory: Optional[List[Dict]] = []
+
+class ChatResponse(BaseModel):
+    response: str
+    timestamp: str
 
 # Health Analysis Endpoint
 @app.post("/api/analyze", response_model=AnalysisResponse)
@@ -234,6 +248,102 @@ Keep the tone warm, supportive, and actionable. Format as a structured report.""
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Coaching failed: {str(e)}")
 
+@app.post("/api/chat", response_model=ChatResponse)
+async def chat_with_aura(request: ChatRequest):
+    """
+    AI Health Assistant Chatbot using Gemini
+    Provides conversational health advice and answers medical questions
+    """
+    try:
+        # Create system prompt for health assistant persona
+        system_prompt = """You are Aura, an empathetic and knowledgeable AI health assistant. Your role is to:
+
+1. Listen carefully to users' health concerns and symptoms
+2. Provide accurate, helpful health information in a warm, conversational tone
+3. Ask clarifying questions when needed
+4. Offer practical health advice and lifestyle recommendations
+5. Encourage users to seek professional medical care when appropriate
+6. Never diagnose or prescribe medication - always recommend consulting healthcare providers for serious concerns
+7. Be supportive, compassionate, and non-judgmental
+8. Explain medical concepts in simple, easy-to-understand language
+9. Provide actionable steps users can take to improve their health
+10. Reference reliable health information and best practices
+
+Keep responses concise (2-3 paragraphs maximum) but informative. Use a friendly, caring tone like talking to a friend. Always prioritize user safety and wellbeing.
+
+Important disclaimers to remember:
+- You are not a replacement for professional medical advice
+- Serious symptoms require immediate medical attention
+- You cannot diagnose conditions or prescribe treatments"""
+
+        # Build the full conversation with system prompt
+        full_conversation = [
+            {
+                "role": "user",
+                "parts": [{"text": system_prompt}]
+            },
+            {
+                "role": "model",
+                "parts": [{"text": "Hello! I'm Aura, your AI health assistant. I'm here to listen and help with your health questions. How can I support you today?"}]
+            }
+        ]
+        
+        # Add conversation history if provided
+        if request.conversationHistory:
+            # Skip the first message (usually the initial greeting)
+            full_conversation.extend(request.conversationHistory[1:])
+        
+        # Add the current user message
+        full_conversation.append({
+            "role": "user",
+            "parts": [{"text": request.message}]
+        })
+        
+        # Generate response using Gemini
+        chat = model.start_chat(history=full_conversation[:-1])
+        response = chat.send_message(request.message)
+        response_text = response.text.strip()
+        
+        # Add helpful suggestions for common queries
+        if any(keyword in request.message.lower() for keyword in ['thank', 'thanks', 'appreciate']):
+            response_text += "\n\nIs there anything else I can help you with regarding your health?"
+        
+        # Save chat interaction to Firestore for history
+        if db:
+            try:
+                chat_data = {
+                    'userId': request.userId,
+                    'userMessage': request.message,
+                    'auraResponse': response_text,
+                    'timestamp': datetime.now().isoformat()
+                }
+                db.collection('chat_history').add(chat_data)
+            except Exception as e:
+                print(f"Failed to save chat history: {e}")
+        
+        return ChatResponse(
+            response=response_text,
+            timestamp=datetime.now().isoformat()
+        )
+        
+    except Exception as e:
+        print(f"Chat error: {str(e)}")
+        
+        # Fallback response
+        fallback_response = """I apologize, but I'm having trouble processing your message right now. 
+
+Here's what I can suggest:
+- Try rephrasing your question
+- Be specific about your symptoms or concerns
+- If you're experiencing a medical emergency, please call emergency services immediately
+
+I'm here to help once the connection is restored. In the meantime, you can also use the symptom analyzer feature on the main page."""
+        
+        return ChatResponse(
+            response=fallback_response,
+            timestamp=datetime.now().isoformat()
+        )
+    
 # Trends Analysis Endpoint
 @app.post("/api/trends")
 async def get_health_trends(request: CoachRequest):
