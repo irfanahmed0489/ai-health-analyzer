@@ -31,8 +31,8 @@ const Login = ({ onLogin }) => {
           <div className="inline-block p-4 bg-gradient-to-br from-green-400 to-blue-500 rounded-full mb-4">
             <Heart className="w-12 h-12 text-white" />
           </div>
-          <h1 className="text-3xl font-bold text-gray-800 mb-2">AI Health Analyzer</h1>
-          <p className="text-gray-600">Your personal health companion powered by Gemini AI</p>
+          <h1 className="text-3xl font-bold text-gray-800 mb-2">G-One</h1>
+          <p className="text-gray-600">Your personal health companion</p>
         </div>
         
         <button
@@ -172,7 +172,7 @@ const HomePage = ({ onAnalyze, user }) => {
           <div>
             <h3 className="font-semibold text-gray-800 mb-1">Meet Aura, Your AI Assistant</h3>
             <p className="text-sm text-gray-600">
-              I can listen to your symptoms and provide instant health insights powered by Google Gemini AI. Try the voice input feature!
+              I can listen to your symptoms and provide instant health insights powered by cdscout. Try the voice input feature!
             </p>
           </div>
         </div>
@@ -873,8 +873,7 @@ const App = () => {
               <Heart className="w-6 h-6 text-white" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-gray-800">AI Health Analyzer</h1>
-              <p className="text-xs text-gray-500">Powered by Gemini AI</p>
+              <h1 className="text-xl font-bold text-gray-800">G-One</h1>
             </div>
           </div>
           
@@ -950,8 +949,8 @@ const App = () => {
       {/* Footer */}
       <footer className="bg-white border-t mt-12 py-6">
         <div className="max-w-7xl mx-auto px-4 text-center text-sm text-gray-500">
-          <p>AI Health Analyzer • Not a substitute for professional medical advice</p>
-          <p className="mt-1">Powered by Google Gemini AI & Firebase</p>
+          <p>G-One • Not a substitute for professional medical advice</p>
+          <p className="mt-1">Powered by Firebase</p>
         </div>
       </footer>
     </div>

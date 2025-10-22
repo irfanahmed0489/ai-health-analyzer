@@ -14,7 +14,7 @@ from firebase_admin import credentials, firestore
 load_dotenv()
 
 # Initialize FastAPI
-app = FastAPI(title="AI Health Analyzer API", version="1.0.0")
+app = FastAPI(title="G-One API", version="1.0.0")
 
 # Configure CORS
 app.add_middleware(
@@ -472,7 +472,7 @@ async def get_user_history(userId: str):
 @app.get("/")
 async def root():
     return {
-        "message": "AI Health Analyzer API",
+        "message": "G-One API",
         "version": "1.0.0",
         "status": "running"
     }
